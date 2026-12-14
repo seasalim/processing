@@ -72,7 +72,7 @@ export function box(format) {
   return { draw, press: drop };
 }
 
-function gameSound() {
+export function gameSound() {
   let audio;
   let enabled = false;
 

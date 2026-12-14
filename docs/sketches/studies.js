@@ -176,7 +176,7 @@ export function merge(format) {
   return { draw, press() { seconds = 0; } };
 }
 
-const harbor = new Image();
+export const harbor = new Image();
 
 export function loadHarbor() {
   if (!harbor.naturalWidth) harbor.src = 'art/harbor.jpg';

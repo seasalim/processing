@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Credits and source — Processing Sketchbook</title>
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="gallery.css">
+  <style>
+    main { max-width: 710px; width: 88%; margin: 0 auto 80px; }
+    .home { display: flex; align-items: center; gap: 10px; padding: 40px 0; font-weight: 700; }
+    h1 { font-size: clamp(40px, 8vw, 64px); margin: 18px 0 38px; }
+    h2 { margin: 32px 0 9px; font-size: 24px; letter-spacing: -.04em; }
+    p { margin-bottom: 16px; color: #484951; line-height: 1.7; }
+    p a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+    .pill { margin-top: 36px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="home" href="./"><img src="mark.svg" alt="" width="36" height="36">Processing Sketchbook</a>
+    <h1>Credits and source</h1>
+    <p>Salim Alam made these eleven sketches in Processing in 2015. Explore the
+      <a href="https://github.com/seasalim/processing/tree/89f2e1650df57c17fecf9a7405cc1bba7da00c1f">dated source</a>,
+      the <a href="https://github.com/seasalim/processing/tree/main/reimagined">new Processing editions</a>
+      and their <a href="https://github.com/seasalim/processing/tree/main/docs/sketches">JavaScript counterparts</a>.</p>
+
+    <h2>Playing the originals</h2>
+    <p>The <a href="https://github.com/seasalim/processing/tree/main/scripts/originals">build tools</a>
+      use Processing’s Java Mode preprocessor and <a href="https://teavm.org/">TeaVM</a>
+      to compile the old sketches into the <a href="vendor/originals.js">browser module</a>.
+      A <a href="https://github.com/seasalim/processing/tree/main/docs/originals">Canvas adapter</a>
+      handles drawing, input and replacement media. TeaVM’s runtime uses the
+      <a href="vendor/teavm-Apache-2.0.txt">Apache License 2.0</a>.</p>
+
+    <h2>Physics and games</h2>
+    <p>The original Angry Pigs and the browser module include
+      <a href="https://www.ricardmarxer.com/fisica/">Fisica</a>, copyright © 2009–2010 Ricard Marxer.
+      The library and its use are covered by the GNU Lesser General Public License, version 3 or later.
+      Download the <a href="vendor/fisica-source.zip">corresponding library source</a>,
+      <a href="vendor/fisica-LGPL.txt">LGPL v3</a> and <a href="vendor/fisica-GPL.txt">GPL v3</a>.
+      The <a href="https://github.com/seasalim/processing/tree/main/scripts/originals#replacing-fisica">build notes</a>
+      explain how to relink with a modified library.</p>
+    <p>Both original physics sketches use <a href="vendor/jbox2d-2.0.1.txt">JBox2D 2.0.1 b250</a>.
+      The block demo uses a <a href="https://github.com/seasalim/processing/blob/main/box2dtest/Physics.java">compatibility class</a>
+      for the <a href="https://www.jbox2d.org/processing/tutorial/part1.html">BoxWrap2D example</a>.
+      The reimagined versions use <a href="https://github.com/seasalim/processing/blob/main/JBOX2D-LICENSE.txt">JBox2D 2.2.1.1</a>
+      in Processing and <a href="https://github.com/piqnt/planck.js">Planck.js 1.5.1</a>
+      in the browser (<a href="vendor/planck-LICENSE.txt">MIT notice</a>).</p>
+
+    <h2>Artwork, sound and type</h2>
+    <p>The harbor illustration in Loupe was generated with AI for this collection.
+      The game uses <a href="https://github.com/seasalim/processing/blob/main/docs/originals/art.js">new pixel art</a>
+      and synthesized arcade sounds. The gallery uses
+      <a href="https://github.com/googlefonts/dm-fonts">DM Sans</a>
+      under the <a href="vendor/dm-sans-LICENSE.txt">SIL Open Font License</a>.</p>
+    <a class="pill dark" href="./">Back to the sketches</a>
+  </main>
+</body>
+</html>

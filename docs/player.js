@@ -1,56 +1,87 @@
-import { clamp, View, motion, setButton } from './canvas.js';
+import { motion, setButton } from './canvas.js';
 import { byId, sketches } from './catalog.js';
+import { Playback } from './playback.js';
 
 const el = id => document.getElementById(id);
 const dialog = el('player');
 const theater = dialog.querySelector('.theater');
-const stage = el('stage');
-const playerTitle = el('name');
-const still = el('original');
+const modes = [...dialog.querySelectorAll('.switch button')];
+const panels = {
+  container: dialog.querySelector('.panes'),
+  original: el('original'),
+  stage: el('stage'),
+  output(value) { el('console').querySelector('pre').textContent = value; }
+};
 const siteTitle = document.title;
-const ratios = { angrypigs: 2, box2dtest: 4 / 3, loupe: 4 / 3 };
+const repo = 'https://github.com/seasalim/processing/blob/';
+const revision = '89f2e1650df57c17fecf9a7405cc1bba7da00c1f';
+const fixedLayout = new Set(['angrypigs', 'box2dtest', 'loupe']);
 let selected;
-let view;
-let paused;
-let showingFrame;
-let openSequence = 0;
+let mode;
+let player;
+let sequence = 0;
+let ready = false;
 
-function pending(loading) {
-  el('loading').hidden = !loading;
-  for (const id of ['live', 'frame', 'reset', 'toggle', 'audio']) {
-    el(id).disabled = loading;
+function link(id, path, label) {
+  const node = el(id);
+  node.href = repo + path;
+  node.title = label;
+  node.setAttribute('aria-label', label);
+}
+
+function sources(sketch) {
+  const { id, source, name } = sketch;
+  const file = id + '/' + id + '.pde';
+  link('archive', revision + '/' + file, name + ' original 2015 source');
+  link('old-pde', 'main/' + file, name + ' original for Processing 4');
+  link('source', 'main/docs/sketches/' + source, name + ' reimagined JavaScript source');
+  link('new-pde', 'main/reimagined/' + file, name + ' reimagined for Processing 4');
+
+  for (const [edition, links] of [['original', 'old-links'], ['reimagined', 'new-links']]) {
+    const parent = mode === edition ? dialog.querySelector('.player-bottom')
+      : el(edition + '-pane').querySelector('figcaption');
+    parent.append(el(links));
   }
 }
 
-function playback(stop) {
-  paused = stop;
-  view?.run(!paused && !showingFrame);
-  setButton(el('toggle'), paused ? 'play' : 'pause', paused ? 'Play sketch' : 'Pause sketch');
-}
+function layout() {
+  const { id, name, original, hint, both } = selected;
+  const compare = mode === 'compare';
+  const label = modes.find(b => b.dataset.mode === mode).textContent.trim();
+  el('name').textContent = name;
+  document.title = name + ' · ' + label + ' — ' + siteTitle;
+  dialog.dataset.mode = mode;
+  dialog.style.setProperty('--ratio', mode === 'reimagined' && !fixedLayout.has(id) ? 16 / 9 : selected.ratio);
+  for (const button of modes) button.setAttribute('aria-pressed', mode === button.dataset.mode);
+  el('reimagined-pane').hidden = mode === 'original';
+  el('original-pane').hidden = mode === 'reimagined';
+  el('console').hidden = id !== 'mergesort';
+  el('instructions').textContent = compare ? both : mode === 'original' ? original : hint;
+  el('audio').hidden = id !== 'angrypigs' || !window.AudioContext;
+  el('toggle').hidden = id === 'mergesort' && mode === 'original';
+  setButton(el('reset'), 'restart', compare ? 'Restart both sketches' : 'Restart sketch');
+  setButton(el('audio'), 'muted', compare ? 'Enable original sound' : 'Enable sound');
 
-function showFrame(value) {
-  showingFrame = value;
-  el('frame').setAttribute('aria-pressed', value);
-  el('live').setAttribute('aria-pressed', !value);
-  el('reset').hidden = el('toggle').hidden = value;
-  el('audio').hidden = value || selected.id !== 'angrypigs' || !window.AudioContext;
-  stage.hidden = value;
-  still.hidden = !value;
-
-  if (value) {
-    still.src = 'processing/' + selected.id + '.png';
-    still.alt = selected.name + ' in Processing 4.5.8. ' + selected.original;
+  for (const [canvas, edition] of [[panels.original, 'Original'], [panels.stage, 'Reimagined']]) {
+    canvas.dataset.id = id;
+    canvas.setAttribute('aria-label', name + ', ' + edition + '. Arrow keys move. Enter presses.');
   }
-
-  el('instructions').textContent = value ? selected.original : selected.hint;
-  playback(paused);
+  sources(selected);
 }
 
-function reset() {
-  view?.destroy();
-  view = new View(stage, selected.make, 'play');
-  setButton(el('audio'), 'muted', 'Enable sound');
-  playback(motion.matches);
+function pause(value) {
+  player.pause(value);
+  const action = value ? 'Play' : 'Pause';
+  setButton(el('toggle'), value ? 'play' : 'pause', action + (mode === 'compare' ? ' both sketches' : ' sketch'));
+}
+
+function loading(busy, message = '') {
+  ready = !busy && !message;
+  el('loading').hidden = ready;
+  el('loading').textContent = message || 'Loading sketch…';
+  panels.container.setAttribute('aria-busy', busy);
+  for (const id of ['toggle', 'audio']) el(id).disabled = !ready;
+  el('reset').disabled = busy;
 }
 
 function fullscreenState() {
@@ -74,46 +105,36 @@ async function expand() {
   try {
     await theater.requestFullscreen();
   } catch {
-    // iPhone Safari and embedded views may only allow an in-page full screen.
+    // Some mobile and embedded browsers only allow an in-page full screen.
     theater.classList.add('expanded');
   }
-
   fullscreenState();
 }
 
-function press() {
-  if (showingFrame || !view) return;
-  if (paused) playback(false);
-  view.p.down = true;
-  view.scene.press?.(view.p);
-  view.draw();
-}
-
-function release() {
-  if (!view) return;
-  view.p.down = false;
-  if (paused) view.draw();
-}
-
-function moveWithKey(event) {
-  const { p } = view;
-  const step = event.shiftKey ? .1 : .025;
-  p.active = true;
-  p.x = clamp(p.x + (event.key === 'ArrowRight' ? step : event.key === 'ArrowLeft' ? -step : 0));
-  p.y = clamp(p.y + (event.key === 'ArrowDown' ? step : event.key === 'ArrowUp' ? -step : 0));
-  if (paused) view.draw();
+function path(id, version) {
+  return '#' + id + (version === 'reimagined' ? '' : '/' + version);
 }
 
 export function setupPlayer(getList, onChange) {
-  async function route() {
-    const sketch = byId.get(location.hash.slice(1));
-    if (sketch && selected === sketch && dialog.open) return;
-    const current = ++openSequence;
-    view?.destroy();
-    view = null;
-    selected = sketch;
+  async function route(restart = false) {
+    const [id, version] = location.hash.slice(1).split('/');
+    const sketch = byId.get(id);
+    const target = modes.some(b => b.dataset.mode === version) ? version : 'reimagined';
+    if (!restart && sketch === selected && target === mode && dialog.open) return;
 
-    if (!sketch) {
+    const current = ++sequence;
+    ready = false;
+    const changed = selected !== sketch;
+    if (changed || restart) {
+      const paused = player?.paused;
+      player?.destroy();
+      player = sketch ? new Playback(sketch, panels) : null;
+      if (player && restart) player.paused = paused;
+    }
+    selected = sketch;
+    mode = target;
+
+    if (!selected) {
       exitExpanded();
       dialog.close();
       document.title = siteTitle;
@@ -121,39 +142,29 @@ export function setupPlayer(getList, onChange) {
       return;
     }
 
-    playerTitle.textContent = sketch.name;
-    document.title = sketch.name + ' — ' + siteTitle;
-    el('source').href = 'https://github.com/seasalim/processing/tree/main/' + sketch.id;
-    stage.dataset.id = sketch.id;
-    stage.setAttribute('aria-label', sketch.name + '. Arrow keys move. Space simulates a press.');
-    dialog.style.setProperty('--ratio', ratios[sketch.id] ?? 16 / 9);
+    loading(true);
+    layout();
     if (!dialog.open) dialog.showModal();
     onChange();
-    showFrame(false);
     fullscreenState();
 
-    pending(!!sketch.load);
-    if (sketch.load) {
-      try {
-        await sketch.load();
-      } catch {
-        if (current !== openSequence) return;
-        pending(false);
-        showFrame(true);
-        el('live').disabled = true;
-        el('instructions').textContent = 'The live sketch could not load. Refresh to retry or open the Processing source.';
-        return;
-      }
+    try {
+      const module = await player.prepare(mode);
+      if (current !== sequence) return;
+      player.show(mode, module);
+      pause(player.paused);
+      loading(false);
+      const focus = mode === 'original' ? panels.original : panels.stage;
+      focus.focus({ preventScroll: true });
+    } catch (error) {
+      if (current !== sequence) return;
+      console.error(error);
+      loading(false, 'Couldn’t load this version. Press restart to retry or use the source links below.');
     }
-
-    if (current !== openSequence) return;
-    pending(false);
-    reset();
-    if (!showingFrame) stage.focus({ preventScroll: true });
   }
 
-  function open(sketch) {
-    history.pushState({ fromGallery: true }, '', '#' + sketch.id);
+  function open(sketch, version = 'reimagined') {
+    history.pushState({ fromGallery: true }, '', path(sketch.id, version));
     route();
   }
 
@@ -169,22 +180,22 @@ export function setupPlayer(getList, onChange) {
   function change(direction) {
     const list = getList().includes(selected) ? getList() : sketches;
     const index = (list.indexOf(selected) + direction + list.length) % list.length;
-    history.replaceState(history.state, '', '#' + list[index].id);
+    history.replaceState(history.state, '', path(list[index].id, mode));
     route();
   }
 
   document.addEventListener('click', event => {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest('a');
-    const sketch = link && byId.get(link.hash.slice(1));
-    if (!sketch) return;
-
+    const href = event.target.closest('a')?.getAttribute('href');
+    if (!href?.startsWith('#')) return;
+    const [id, version] = href.slice(1).split('/');
+    if (!byId.has(id)) return;
     event.preventDefault();
-    open(sketch);
+    open(byId.get(id), version);
   });
 
-  window.addEventListener('popstate', route);
-  window.addEventListener('hashchange', route);
+  window.addEventListener('popstate', () => route());
+  window.addEventListener('hashchange', () => route());
   dialog.querySelector('.dismiss').addEventListener('click', dismiss);
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
@@ -198,14 +209,20 @@ export function setupPlayer(getList, onChange) {
   });
 
   dialog.addEventListener('keydown', event => {
-    const isArrow = event.key.startsWith('Arrow');
-    if (event.target === stage && view) {
-      if (isArrow) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target.matches('canvas') && ready) {
+      const action = event.key === ' ' || event.key === 'Enter';
+      const resetBox = player.original && selected.id === 'box2dtest' &&
+        !['Tab', 'Escape', 'Shift', 'Control', 'Alt', 'Meta'].includes(event.key);
+      if (event.key.startsWith('Arrow')) {
         event.preventDefault();
-        moveWithKey(event);
-      } else if (event.key === ' ' || event.key === 'Enter') {
+        player.arrow(event);
+      }
+      if ((action || resetBox) && !event.repeat) {
         event.preventDefault();
-        if (!event.repeat) press();
+        if (player.paused) pause(false);
+        if (action) player.press(event.key);
+        else player.original.resetBlock();
       }
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
@@ -213,43 +230,49 @@ export function setupPlayer(getList, onChange) {
     }
   });
 
-  stage.addEventListener('keyup', event => {
-    if (event.key === ' ' || event.key === 'Enter') release();
-  });
-  stage.addEventListener('blur', release);
-  stage.addEventListener('pointerdown', event => {
-    if (!view || !event.isPrimary || event.button !== 0) return;
-    stage.setPointerCapture(event.pointerId);
-    stage.focus({ preventScroll: true });
-    view.track(event);
-    press();
-  });
-  stage.addEventListener('pointermove', event => {
-    if (!event.isPrimary || !view) return;
-    view.track(event);
-    if (paused) view.draw();
-  });
-  stage.addEventListener('lostpointercapture', release);
-  stage.addEventListener('pointerleave', event => {
-    if (view && event.pointerType === 'mouse') view.p.active = false;
-  });
+  for (const canvas of [panels.original, panels.stage]) {
+    const release = () => { if (ready) player.release(); };
+    canvas.addEventListener('keyup', event => {
+      if (event.key === ' ' || event.key === 'Enter' || selected?.id === 'box2dtest') release();
+    });
+    canvas.addEventListener('blur', release);
+    canvas.addEventListener('pointerdown', event => {
+      if (!ready || !event.isPrimary || event.button !== 0) return;
+      canvas.setPointerCapture(event.pointerId);
+      canvas.focus({ preventScroll: true });
+      player.move(event);
+      if (player.paused) pause(false);
+      player.press(event.pointerType);
+    });
+    canvas.addEventListener('pointermove', event => {
+      if (ready && event.isPrimary) player.move(event);
+    });
+    canvas.addEventListener('lostpointercapture', release);
+    canvas.addEventListener('pointerleave', event => {
+      if (ready && event.pointerType === 'mouse') player.p.active = false;
+    });
+  }
 
   el('prev').addEventListener('click', () => change(-1));
   el('next').addEventListener('click', () => change(1));
   el('surprise').addEventListener('click', () => open(sketches[Math.floor(Math.random() * sketches.length)]));
-  el('frame').addEventListener('click', () => showFrame(true));
-  el('live').addEventListener('click', () => showFrame(false));
-  el('toggle').addEventListener('click', () => playback(!paused));
-  el('reset').addEventListener('click', reset);
+  for (const button of modes) {
+    button.addEventListener('click', () => {
+      history.replaceState(history.state, '', path(selected.id, button.dataset.mode));
+      route();
+    });
+  }
+  el('toggle').addEventListener('click', () => pause(!player.paused));
+  el('reset').addEventListener('click', () => route(true));
   el('audio').addEventListener('click', () => {
-    const enabled = view.scene.toggleSound();
-    setButton(el('audio'), enabled ? 'sound' : 'muted', enabled ? 'Mute sound' : 'Enable sound');
+    const on = player.toggleSound();
+    const action = on ? 'Mute' : 'Enable';
+    setButton(el('audio'), on ? 'sound' : 'muted', action + (mode === 'compare' ? ' original sound' : ' sound'));
   });
   el('expand-view').addEventListener('click', expand);
   document.addEventListener('fullscreenchange', fullscreenState);
   motion.addEventListener('change', () => {
-    if (motion.matches) playback(true);
+    if (player && motion.matches) pause(true);
   });
-
   route();
 }

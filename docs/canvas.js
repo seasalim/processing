@@ -23,7 +23,56 @@ export function gradient(g, h, ...colors) {
   return ramp;
 }
 
-// All sketches draw in CSS pixels. Pointer coordinates stay normalized across resizes.
+// Both panes in the player get the same elapsed time, even on high-refresh screens.
+export class Clock {
+  constructor(element, advance) {
+    this.advance = advance;
+    this.intersect = new IntersectionObserver(entries => {
+      this.visible = entries.at(-1).isIntersecting;
+      this.schedule();
+    });
+    this.intersect.observe(element);
+    this.visibilityChanged = () => this.schedule();
+    document.addEventListener('visibilitychange', this.visibilityChanged);
+  }
+
+  schedule() {
+    cancelAnimationFrame(this.raf);
+    if (!this.visible || !this.playing || document.hidden) return;
+
+    let last = performance.now();
+    const tick = now => {
+      const dt = Math.min(.067, (now - last) / 1000);
+      if (dt >= 1 / 65) {
+        this.advance(dt);
+        last = now;
+      }
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+
+  run(playing) {
+    this.playing = playing;
+    this.schedule();
+  }
+
+  destroy() {
+    this.playing = false;
+    cancelAnimationFrame(this.raf);
+    this.intersect.disconnect();
+    document.removeEventListener('visibilitychange', this.visibilityChanged);
+  }
+}
+
+export function track(p, canvas, event) {
+  const box = canvas.getBoundingClientRect();
+  p.x = clamp((event.clientX - box.left) / box.width);
+  p.y = clamp((event.clientY - box.top) / box.height);
+  p.active = true;
+}
+
+// The reimagined sketches draw in CSS pixels. Coordinates stay normalized on resize.
 export class View {
   constructor(canvas, make, format) {
     this.canvas = canvas;
@@ -32,20 +81,9 @@ export class View {
     this.p = { x: .5, y: .5, active: false, down: false };
     this.t = 0;
     this.scene = make(format, () => this.draw());
-    this.events = new AbortController();
     this.resize = new ResizeObserver(() => this.fit());
     this.resize.observe(canvas);
-    this.intersect = new IntersectionObserver(entries => {
-      this.visible = entries.at(-1).isIntersecting;
-      this.schedule();
-    });
-    this.intersect.observe(canvas);
-    this.listen(document, 'visibilitychange', () => this.schedule());
     this.fit();
-  }
-
-  listen(target, type, listener) {
-    target.addEventListener(type, listener, { signal: this.events.signal });
   }
 
   fit() {
@@ -72,40 +110,23 @@ export class View {
     this.g.restore();
   }
 
-  schedule() {
-    cancelAnimationFrame(this.raf);
-    if (!this.visible || !this.playing || document.hidden || this.disposed) return;
-
-    let last = performance.now();
-    const tick = now => {
-      const dt = Math.min(.067, (now - last) / 1000);
-      if (dt >= 1 / 65) {
-        this.t += dt;
-        this.draw(dt);
-        last = now;
-      }
-      this.raf = requestAnimationFrame(tick);
-    };
-    this.raf = requestAnimationFrame(tick);
+  advance(dt) {
+    this.t += dt;
+    this.draw(dt);
   }
 
   run(playing) {
-    this.playing = playing;
-    this.schedule();
+    this.clock ??= new Clock(this.canvas, dt => this.advance(dt));
+    this.clock.run(playing);
   }
 
   track(event) {
-    const box = this.canvas.getBoundingClientRect();
-    this.p.x = clamp((event.clientX - box.left) / box.width);
-    this.p.y = clamp((event.clientY - box.top) / box.height);
-    this.p.active = true;
+    track(this.p, this.canvas, event);
   }
 
   destroy() {
     this.disposed = true;
-    cancelAnimationFrame(this.raf);
-    this.events.abort();
-    this.intersect.disconnect();
+    this.clock?.destroy();
     this.resize.disconnect();
     this.scene.dispose?.();
   }

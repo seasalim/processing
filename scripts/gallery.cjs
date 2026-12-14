@@ -1,5 +1,6 @@
 // Run against a local preview or the deployed GitHub Pages URL.
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { createRequire } = require('node:module');
 const fromWork = createRequire(path.resolve(__dirname, '../.work/local.cjs'));
@@ -43,9 +44,9 @@ async function noOverflow(page) {
   assert.ok(!overflow, 'Horizontal overflow at ' + JSON.stringify(page.viewportSize()));
 }
 
-async function painted(page) {
-  await page.waitForFunction(() => {
-    const canvas = document.querySelector('#stage');
+async function painted(page, selector = '#stage') {
+  await page.waitForFunction(selector => {
+    const canvas = document.querySelector(selector);
     const g = canvas.getContext('2d');
     const pixels = g.getImageData(0, 0, canvas.width, canvas.height).data;
     const first = pixels.slice(0, 3);
@@ -55,7 +56,38 @@ async function painted(page) {
     }
 
     return false;
-  });
+  }, selector);
+}
+
+async function version(page, id, mode) {
+  const suffix = mode === 'reimagined' ? '' : '/' + mode;
+  await page.waitForSelector('#player[data-mode="' + mode + '"] .panes[aria-busy="false"]');
+  assert.equal(new URL(page.url()).hash, '#' + id + suffix);
+  assert.equal(await page.isVisible('#loading'), false, id + ' ' + mode + ' failed to load');
+  assert.equal(await page.getAttribute('.switch [aria-pressed=true]', 'data-mode'), mode);
+  assert.equal(await page.isVisible('#stage'), mode !== 'original');
+  assert.equal(await page.isVisible('#original'), mode !== 'reimagined');
+  assert.equal(await page.isVisible('#source'), mode !== 'original');
+  assert.equal(await page.isVisible('#archive'), mode !== 'reimagined');
+  await noOverflow(page);
+}
+
+async function checkSources(page, id) {
+  const repo = 'https://github.com/seasalim/processing/blob/';
+  const file = id + '/' + id + '.pde';
+  const revision = '89f2e1650df57c17fecf9a7405cc1bba7da00c1f';
+  assert.equal(await page.getAttribute('#archive', 'href'), repo + revision + '/' + file);
+  assert.equal(await page.getAttribute('#old-pde', 'href'), repo + 'main/' + file);
+  assert.equal(await page.getAttribute('#new-pde', 'href'), repo + 'main/reimagined/' + file);
+  for (const folder of ['..', '../reimagined']) {
+    assert.ok(fs.existsSync(path.resolve(__dirname, folder, file)), 'Missing ' + folder + '/' + file);
+  }
+  const source = await page.getAttribute('#source', 'href');
+  assert.ok(source.startsWith(repo + 'main/docs/sketches/'));
+  const [js, line] = source.slice((repo + 'main/').length).split('#L');
+  const lines = fs.readFileSync(path.resolve(__dirname, '..', js), 'utf8').split('\n');
+  const entry = { box2dtest: 'box', angrypigs: 'angryPigs', mergesort: 'merge' }[id] ?? id;
+  assert.ok(lines[Number(line) - 1]?.startsWith('export function ' + entry + '('), 'Stale link ' + source);
 }
 
 async function checkCollection(browser) {
@@ -86,10 +118,9 @@ async function checkCollection(browser) {
   for (const id of ids) {
     await page.click('.card[href="#' + id + '"]');
     await page.waitForSelector('#stage[data-id="' + id + '"]:focus');
-    assert.equal(new URL(page.url()).hash, '#' + id);
-    await noOverflow(page);
+    await version(page, id, 'reimagined');
     await painted(page);
-    assert.equal(await page.getAttribute('#source', 'href'), 'https://github.com/seasalim/processing/tree/main/' + id);
+    await checkSources(page, id);
 
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('Space');
@@ -111,13 +142,31 @@ async function checkCollection(browser) {
     await page.click('#toggle');
     assert.equal(await page.getAttribute('#toggle', 'aria-label'), 'Play sketch');
     await page.click('#reset');
-    await page.click('#frame');
-    await page.waitForFunction(id => {
-      const image = document.querySelector('#original');
-      return image.src.endsWith('/processing/' + id + '.png') && image.complete && image.naturalWidth > 0;
-    }, id);
-    assert.ok(await page.isHidden('#stage'));
+    await page.click('#classic');
+    await version(page, id, 'original');
+    if (id === 'mergesort') {
+      assert.equal(await page.textContent('#console pre'), '[0] 1\n[1] 5\n[2] 10\n[3] 15\n[4] 25\n[5] 30\n');
+      await accessibility(page, 'Original console');
+    } else {
+      await painted(page, '#original');
+    }
+    if (id === 'harmonic') assert.match(await page.textContent('#instructions'), /Rain.*identical/);
+    await page.click('#compare');
+    await version(page, id, 'compare');
+    const a = await page.locator('#original').boundingBox();
+    const b = await page.locator('#stage').boundingBox();
+    assert.ok(a.x + a.width <= b.x && a.y === b.y, 'Expected side-by-side panes');
+    await page.click('#toggle');
+    assert.equal(await page.getAttribute('#toggle', 'aria-label'), 'Pause both sketches');
+    if (id === 'angrypigs' && await page.isVisible('#audio')) {
+      await page.click('#audio');
+      assert.equal(await page.getAttribute('#audio', 'aria-label'), 'Mute original sound');
+      await page.click('#audio');
+    }
+    await page.click('#reset');
+    await version(page, id, 'compare');
     await page.click('#live');
+    await version(page, id, 'reimagined');
     await painted(page);
     await page.keyboard.press('Escape');
     await page.waitForSelector('#player', { state: 'hidden' });
@@ -125,19 +174,26 @@ async function checkCollection(browser) {
     console.log('Passed', id);
   }
 
-  await page.click('#launch');
+  await page.click('#compare-feature');
+  await version(page, 'harmonic', 'compare');
+  await accessibility(page, 'Side by side');
   await page.click('#expand-view');
   await page.waitForSelector('#expand-view[aria-label="Exit full screen"]');
   await page.click('#expand-view');
   await page.waitForSelector('#expand-view[aria-label="Enter full screen"]');
   await page.click('#next');
+  await version(page, 'loupe', 'compare');
   assert.equal(await page.textContent('#name'), 'Loupe');
   await page.click('#prev');
+  await version(page, 'harmonic', 'compare');
   assert.equal(await page.textContent('#name'), 'Harmonic');
   await page.goBack();
   await page.waitForSelector('#player', { state: 'hidden' });
   await page.click('#surprise');
   await page.waitForSelector('#player[open]');
+  await page.goto(base + 'credits.html');
+  await accessibility(page, 'Credits');
+  assert.ok(await page.isVisible('a[href="vendor/fisica-source.zip"]'));
   await page.close();
 }
 
@@ -153,8 +209,19 @@ async function checkTouch(browser) {
   assert.equal(await page.getAttribute('#toggle', 'aria-label'), 'Play sketch');
   await page.tap('#stage');
   assert.equal(await page.getAttribute('#toggle', 'aria-label'), 'Pause sketch');
+  await page.tap('#compare');
+  await version(page, 'loupe', 'compare');
+  await page.tap('#original', { position: { x: 70, y: 85 } });
+  const a = await page.locator('#original').boundingBox();
+  const b = await page.locator('#stage').boundingBox();
+  assert.ok(a.y + a.height <= b.y, 'Expected stacked panes on a phone');
   await page.reload();
   await page.waitForSelector('#stage[data-id="loupe"]:focus');
+  await version(page, 'loupe', 'compare');
+  assert.equal(await page.getAttribute('#toggle', 'aria-label'), 'Play both sketches');
+  await page.tap('#classic');
+  await page.reload();
+  await version(page, 'loupe', 'original');
   await page.tap('#player .dismiss');
   assert.equal(page.url(), base);
 
@@ -164,12 +231,86 @@ async function checkTouch(browser) {
     await page.tap('#launch');
     await page.waitForSelector('#stage[data-id="harmonic"]');
     await noOverflow(page);
+    await page.tap('#compare');
+    await version(page, 'harmonic', 'compare');
+    await page.tap('#original', { position: { x: 75, y: 90 } });
+    assert.equal(await page.getAttribute('#toggle', 'aria-label'), 'Pause both sketches');
     await page.tap('#player .dismiss');
     await page.waitForSelector('#player', { state: 'hidden' });
   }
 
+  await page.goto(base + '#harmonic/compare');
+  await version(page, 'harmonic', 'compare');
+  for (const [width, height] of [[320, 568], [390, 844], [667, 375], [800, 600]]) {
+    await page.setViewportSize({ width, height });
+    await noOverflow(page);
+    const extra = await page.locator('#player').evaluate(p => p.scrollHeight - p.clientHeight);
+    assert.ok(extra <= 1, 'Instructions are clipped at ' + width + 'x' + height + ' by ' + extra);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => {
+    const labels = document.querySelectorAll('#player :is(a, button, strong, p, h2)');
+    for (const label of labels) label.style.fontSize = parseFloat(getComputedStyle(label).fontSize) * 1.25 + 'px';
+  });
+  await noOverflow(page);
   await page.close();
   console.log('Passed touch, deep links, reduced motion and responsive sizes');
+}
+
+async function sharedControls(browser) {
+  const page = await browser.newPage({ viewport: { width: 1240, height: 900 } });
+  monitor(page);
+  await page.goto(base + '#lights/compare');
+  await version(page, 'lights', 'compare');
+
+  // The gray and cream disks must both follow the pointer, from either canvas.
+  for (const name of ['original', 'stage']) {
+    const bounds = await page.locator('#' + name).boundingBox();
+    const x = name === 'original' ? .22 : .77;
+    await page.mouse.move(bounds.x + bounds.width * x, bounds.y + bounds.height * .18);
+    await page.mouse.down();
+    await page.waitForFunction(x => {
+      function rgb(id) {
+        const canvas = document.getElementById(id);
+        return canvas.getContext('2d').getImageData(canvas.width * x, canvas.height * .18, 1, 1)
+          .data.slice(0, 3).join(',');
+      }
+      return rgb('original') === '100,100,100' && rgb('stage') === '255,240,216';
+    }, x);
+    await page.mouse.up();
+    await page.waitForFunction(x => {
+      const c = document.getElementById('original');
+      return c.getContext('2d').getImageData(c.width * x, c.height * .18, 1, 1).data[0] === 150;
+    }, x);
+  }
+
+  await page.goto(base + '#smpte/compare');
+  await version(page, 'smpte', 'compare');
+  await page.evaluate(() => {
+    window.fingerprints = () => ['original', 'stage'].map(id => {
+      const c = document.getElementById(id);
+      const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let hash = 0;
+      for (let i = 0; i < data.length; i += 388) hash = (hash * 31 + data[i]) | 0;
+      return hash;
+    });
+  });
+  await page.click('#toggle');
+  const first = await page.evaluate(() => window.fingerprints());
+  await page.waitForTimeout(180);
+  assert.deepEqual(await page.evaluate(() => window.fingerprints()), first, 'Pause both');
+  await page.click('#toggle');
+  await page.waitForFunction(first => window.fingerprints().every((f, i) => f !== first[i]), first);
+  await page.focus('#original');
+  await page.keyboard.down('Enter');
+  await page.waitForTimeout(100);
+  const frozen = await page.evaluate(() => window.fingerprints());
+  await page.waitForTimeout(180);
+  assert.deepEqual(await page.evaluate(() => window.fingerprints()), frozen, 'Hold both countdowns');
+  await page.keyboard.up('Enter');
+  await page.waitForFunction(was => window.fingerprints().every((f, i) => f !== was[i]), frozen);
+  await page.close();
+  console.log('Passed shared pointer, keyboard, pause and resume');
 }
 
 async function main() {
@@ -179,6 +320,7 @@ async function main() {
   try {
     await checkCollection(browser);
     await checkTouch(browser);
+    await sharedControls(browser);
     assert.deepEqual(issues, []);
   } finally {
     await browser.close();

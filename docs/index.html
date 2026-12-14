@@ -7,7 +7,7 @@
   <title>Processing Sketchbook — Salim Alam</title>
   <meta name="description" content="Play eleven creative coding experiments by Salim Alam. Explore waves, city lights, falling blocks and an arcade game from a 2015 Processing sketchbook.">
   <meta property="og:title" content="Processing Sketchbook — Salim Alam">
-  <meta property="og:description" content="Eleven sketches from 2015, ready to play in your browser.">
+  <meta property="og:description" content="Play eleven Processing sketches from 2015 alongside their reimagined editions.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://seasalim.github.io/processing/art/cover.png">
   <meta property="og:image:alt" content="A glowing ribbon of color from Harmonic, an interactive sketch.">
@@ -30,6 +30,7 @@
     <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
     <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
     <symbol id="code" viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="split" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 4v16"/></symbol>
     <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13 0 6 6m-6 0 6-6"/></symbol>
     <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
     <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
@@ -60,9 +61,14 @@
         <span class="eyebrow"><i></i>Featured sketch</span>
         <h2 id="headline">Harmonic</h2>
         <p id="caption">A thousand points, moving in waves.</p>
-        <a class="pill primary" id="launch" href="#harmonic">
-          <svg aria-hidden="true"><use href="#play"/></svg>Play sketch
-        </a>
+        <div class="feature-actions">
+          <a class="pill primary" id="launch" href="#harmonic">
+            <svg aria-hidden="true"><use href="#play"/></svg>Play sketch
+          </a>
+          <a id="compare-feature" href="#harmonic/compare">
+            <svg aria-hidden="true"><use href="#split"/></svg>Compare
+          </a>
+        </div>
       </div>
       <div class="feature-nav">
         <button class="round" id="animate" aria-label="Pause preview" title="Pause preview">
@@ -101,9 +107,10 @@
     <img src="mark.svg" width="60" height="60" alt="">
     <h2 id="about-title">About the sketchbook</h2>
     <p>How do you draw a circle one point at a time? What would a sine wave look like as a skyline? Explore eleven experiments Salim Alam made in <a href="https://processing.org/">Processing</a> in 2015.</p>
-    <p>The live sketches are new browser interpretations. Select <strong>Processing frame</strong> to see a still captured in Processing 4.5.8, or follow the source link to explore the code.</p>
-    <p>Rain and Harmonic started with identical code. Buildings and Nightfall were just a few lines apart. The browser editions take those pairs in different directions.</p>
-    <p>With the live sketch focused, use the arrow keys to move the pointer and Space to press. Escape closes the player.</p>
+    <p>Choose <strong>Original</strong> to run the 2015 code with fresh artwork and sound, or <strong>Reimagined</strong> to try a new take. <strong>Compare</strong> lets you play both with one pointer. Each edition links to its own code and a sketch you can open in Processing 4.</p>
+    <p>Rain and Harmonic started with identical code. Buildings and Nightfall were just a few lines apart. Each has its own reimagining.</p>
+    <p>Focus a sketch and use the arrow keys to move. Press Enter to click. Escape closes the player.</p>
+    <p>The original game uses Ricard Marxer’s Fisica under the LGPL. <a href="credits.html">Credits, source and licenses</a></p>
     <a class="pill dark" href="https://github.com/seasalim/processing/archive/refs/heads/main.zip">
       <svg aria-hidden="true"><use href="#download"/></svg>Download sketches
     </a>
@@ -119,15 +126,13 @@
       </div>
     </div>
     <div class="theater">
-      <div class="screen">
-        <canvas id="stage" tabindex="0" aria-describedby="instructions"></canvas>
-        <img id="original" hidden alt="">
-        <span id="loading" role="status" hidden>Loading sketch…</span>
-      </div>
       <div class="toolbar">
         <div class="switch" role="group" aria-label="Sketch version">
-          <button id="live" aria-pressed="true">Live sketch</button>
-          <button id="frame" aria-pressed="false">Processing frame</button>
+          <button id="classic" data-mode="original" aria-pressed="false">Original</button>
+          <button id="live" data-mode="reimagined" aria-pressed="true">Reimagined</button>
+          <button id="compare" data-mode="compare" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#split"/></svg>Compare
+          </button>
         </div>
         <div class="tools">
           <button class="round" id="toggle" aria-label="Pause sketch"><svg aria-hidden="true"><use href="#pause"/></svg></button>
@@ -136,10 +141,39 @@
           <button class="round" id="expand-view" aria-label="Enter full screen"><svg aria-hidden="true"><use href="#expand"/></svg></button>
         </div>
       </div>
+      <div class="panes">
+        <figure id="original-pane" hidden>
+          <div class="screen">
+            <canvas id="original" tabindex="0" aria-describedby="instructions"></canvas>
+            <div id="console" hidden><strong>Processing console</strong><pre></pre></div>
+          </div>
+          <figcaption>
+            <strong>Original</strong>
+            <div class="sources" id="old-links">
+              <svg aria-hidden="true"><use href="#code"/></svg>
+              <a id="archive" target="_blank" rel="noopener">2015 source</a>
+              <a id="old-pde" target="_blank" rel="noopener">Processing 4</a>
+            </div>
+          </figcaption>
+        </figure>
+        <figure id="reimagined-pane">
+          <div class="screen">
+            <canvas id="stage" tabindex="0" aria-describedby="instructions"></canvas>
+          </div>
+          <figcaption>
+            <strong>Reimagined</strong>
+            <div class="sources" id="new-links">
+              <svg aria-hidden="true"><use href="#code"/></svg>
+              <a id="source" target="_blank" rel="noopener">JavaScript</a>
+              <a id="new-pde" target="_blank" rel="noopener">Processing 4</a>
+            </div>
+          </figcaption>
+        </figure>
+        <span id="loading" role="status" hidden>Loading sketch…</span>
+      </div>
     </div>
     <div class="player-bottom">
       <p id="instructions"></p>
-      <a id="source" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#code"/></svg>View source</a>
     </div>
   </dialog>
 </body>

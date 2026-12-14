@@ -14,6 +14,10 @@ a fixed simulation step so faster displays don't speed up the animation.
 Keep desktop assets inside the sketch’s `data/` folder and pinned libraries
 in `code/`. Document their source and license when updating them.
 
+Keep the 2015 gameplay, frame rates and controls intact in Original. Use
+Compare to check both editions at the same size with shared pointer input.
+If a function moves, update its source link in `docs/catalog.js`.
+
 ## Check what the viewer sees
 
 Reproduce the issue before fixing it. Build affected sketches and exercise

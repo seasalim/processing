@@ -1,85 +1,111 @@
 # Processing Sketchbook
 
-[![A ribbon of light from Harmonic. Play the sketchbook in your browser.](docs/art/cover.png)](https://seasalim.github.io/processing/)
+[![A ribbon of light from Harmonic. Play the sketchbook in your browser.](docs/art/cover.png)](https://seasalim.github.io/processing/#harmonic/compare)
 
-**[Play all eleven sketches](https://seasalim.github.io/processing/)** · [Download the sketchbook](https://github.com/seasalim/processing/archive/refs/heads/main.zip)
+**[Open the gallery](https://seasalim.github.io/processing/)** · [Compare Harmonic](https://seasalim.github.io/processing/#harmonic/compare) · [Download all 22 Processing sketches](https://github.com/seasalim/processing/archive/refs/heads/main.zip)
 
-Salim Alam’s 2015 experiments with particles, light, geometry and games.
-Try moving the sky in [Nightfall](https://seasalim.github.io/processing/#nightfall)
-or finding the otter in [Loupe](https://seasalim.github.io/processing/#loupe).
+Salim Alam’s eleven Processing experiments from 2015, each paired with a new
+interpretation. Select **Original** to play the 2015 code, **Reimagined** to try
+the new design, or **Compare** to play both with one pointer. On a phone the
+panes stack. Pause, restart and full screen apply to both panes.
 
-The gallery pairs each live browser interpretation with a **Processing frame**
-captured from the desktop sketch. The original Rain and Harmonic source files
-are identical. Buildings and Nightfall differ mostly in frame rate. Both
-pairs are preserved here, with distinct interpretations in the browser.
-The game starts muted in the browser. Use the sound button to enable the
-arcade tones when Web Audio is available.
+Try [the original Nightfall](https://seasalim.github.io/processing/#nightfall/original)
+or [the new Loupe](https://seasalim.github.io/processing/#loupe).
+Share the address bar link to open the same sketch and view. With a canvas
+focused, use the arrow keys to move, Enter to click and Escape to close.
+
+## Where the code lives
+
+- The [2015 import](https://github.com/seasalim/processing/tree/89f2e1650df57c17fecf9a7405cc1bba7da00c1f) supplies the browser originals. The top-level folders contain their Processing 4 restorations.
+- [reimagined/](reimagined/) holds the new Processing sketches. Their JavaScript counterparts live in [docs/sketches/](docs/sketches/).
+- The gallery links each edition to its own code. [How Original runs in the browser](scripts/originals/README.md) describes the compiler, Canvas adapter and physics libraries.
+
+| Play both | Original · Processing 4 | Reimagined · Processing 4 and web | Try this |
+| --- | --- | --- | --- |
+| [Nightfall](https://seasalim.github.io/processing/#nightfall/compare) | [.pde](nightfall/nightfall.pde) | [.pde](reimagined/nightfall/nightfall.pde) · [.js](docs/sketches/city.js#L61) | Move across either sky to turn day into night. |
+| [SMPTE](https://seasalim.github.io/processing/#smpte/compare) | [.pde](smpte/smpte.pde) | [.pde](reimagined/smpte/smpte.pde) · [.js](docs/sketches/studies.js#L21) | Hold to freeze the countdown. |
+| [Rain](https://seasalim.github.io/processing/#rain/compare) | [.pde](rain/rain.pde) | [.pde](reimagined/rain/rain.pde) · [.js](docs/sketches/particles.js#L110) | Drag to steer the falling drops. |
+| [Angry Pigs](https://seasalim.github.io/processing/#angrypigs/compare) | [.pde](angrypigs/angrypigs.pde) | [.pde](reimagined/angrypigs/angrypigs.pde) · [.js](docs/sketches/physics.js#L203) | Click birds to protect the pigs. Press Space after game over. |
+| [Harmonic](https://seasalim.github.io/processing/#harmonic/compare) | [.pde](harmonic/harmonic.pde) | [.pde](reimagined/harmonic/harmonic.pde) · [.js](docs/sketches/particles.js#L14) | Drag to scatter drops and twist the ribbons of light. |
+| [Loupe](https://seasalim.github.io/processing/#loupe/compare) | [.pde](loupe/loupe.pde) | [.pde](reimagined/loupe/loupe.pde) · [.js](docs/sketches/studies.js#L186) | Move the 4× lens around the harbor. |
+| [Circle](https://seasalim.github.io/processing/#circle/compare) | [.pde](circle/circle.pde) | [.pde](reimagined/circle/circle.pde) · [.js](docs/sketches/particles.js#L150) | The original is still. Move to change the new rings. |
+| [Lights](https://seasalim.github.io/processing/#lights/compare) | [.pde](lights/lights.pde) | [.pde](reimagined/lights/lights.pde) · [.js](docs/sketches/studies.js#L80) | Drag a disk among ten pulsing lights. |
+| [Merge Sort](https://seasalim.github.io/processing/#mergesort/compare) | [.pde](mergesort/mergesort.pde) | [.pde](reimagined/mergesort/mergesort.pde) · [.js](docs/sketches/studies.js#L129) | Compare the 2015 console output with the animated merge. |
+| [Buildings](https://seasalim.github.io/processing/#buildings/compare) | [.pde](buildings/buildings.pde) | [.pde](reimagined/buildings/buildings.pde) · [.js](docs/sketches/city.js#L138) | Move horizontally for dusk, vertically for the new skyline’s height. |
+| [Box2D Test](https://seasalim.github.io/processing/#box2dtest/compare) | [.pde](box2dtest/box2dtest.pde) | [.pde](reimagined/box2dtest/box2dtest.pde) · [.js](docs/sketches/physics.js#L15) | Reset with a key. Click to place a new block in the redesign. |
 
 ## Run in Processing
 
-1. Download [Processing](https://processing.org/download/) and select Java Mode.
-   The collection has been tested with [Processing 4.5.8](https://github.com/processing/processing4/releases/tag/processing-1436-4.5.8) on Windows.
-2. Clone the repository or extract the ZIP. Keep each sketch’s folder intact.
-3. Open the matching `.pde` file, such as [nightfall/nightfall.pde](nightfall/nightfall.pde), and press **Run**.
-   No additional library installation is needed.
+1. Install [Processing](https://processing.org/download/) and select Java Mode.
+   Both sets have been tested with [Processing 4.5.8](https://github.com/processing/processing4/releases/tag/processing-1436-4.5.8) on Windows.
+2. Clone this repository or extract the download. Keep each sketch’s folder intact.
+3. Open [harmonic/harmonic.pde](harmonic/harmonic.pde) or
+   [reimagined/harmonic/harmonic.pde](reimagined/harmonic/harmonic.pde) and
+   press **Run**. The required libraries and media are included.
 
-| Play in the browser | Processing source | Desktop controls |
-| --- | --- | --- |
-| [Nightfall](https://seasalim.github.io/processing/#nightfall) | [nightfall.pde](nightfall/nightfall.pde) | Move right to darken the sky. |
-| [SMPTE](https://seasalim.github.io/processing/#smpte) | [smpte.pde](smpte/smpte.pde) | Hold the mouse button to freeze the countdown. |
-| [Rain](https://seasalim.github.io/processing/#rain) | [rain.pde](rain/rain.pde) | Hold and move to change the direction of new drops. |
-| [Angry Pigs](https://seasalim.github.io/processing/#angrypigs) | [angrypigs.pde](angrypigs/angrypigs.pde) | Click or press Space to start or retry. Click birds to protect the pigs. M toggles sound. |
-| [Harmonic](https://seasalim.github.io/processing/#harmonic) | [harmonic.pde](harmonic/harmonic.pde) | Hold and move to scatter the particles. |
-| [Loupe](https://seasalim.github.io/processing/#loupe) | [loupe.pde](loupe/loupe.pde) | Move the lens to inspect the harbor at 4×. |
-| [Circle](https://seasalim.github.io/processing/#circle) | [circle.pde](circle/circle.pde) | A static circle plotted point by point. |
-| [Lights](https://seasalim.github.io/processing/#lights) | [lights.pde](lights/lights.pde) | Press and drag to draw a disk over the moving lights. |
-| [Merge Sort](https://seasalim.github.io/processing/#mergesort) | [mergesort.pde](mergesort/mergesort.pde) | Click to replay the merge of two sorted lists. |
-| [Buildings](https://seasalim.github.io/processing/#buildings) | [buildings.pde](buildings/buildings.pde) | Move horizontally to change the sky above the sine-wave skyline. |
-| [Box2D Test](https://seasalim.github.io/processing/#box2dtest) | [box2dtest.pde](box2dtest/box2dtest.pde) | Click or press a key to drop the block again. |
+## What changed since 2015
 
-## Restoration and credits
+[Harmonic](https://github.com/seasalim/processing/blob/89f2e1650df57c17fecf9a7405cc1bba7da00c1f/harmonic/harmonic.pde)
+and [Rain](https://github.com/seasalim/processing/blob/89f2e1650df57c17fecf9a7405cc1bba7da00c1f/rain/rain.pde)
+were byte-for-byte identical in the Bitbucket import. Both originals still draw
+1,000 blue drops and a rotating grid. The new Harmonic explores the sine term
+in their motion. Buildings and Nightfall shared a skyline at 20 and 30 frames
+per second. Each now has its own redesign.
 
-The dated source import preserves the 2015 Bitbucket code and sketch settings.
-The old media is excluded from public history. Angry Pigs draws its characters
-and synthesizes its sounds. Loupe uses a new AI-generated harbor illustration
-and a circular mask drawn in code. Merge Sort still prints the original result
-and now animates it on screen.
+- **Angry Pigs** starts immediately in Original. Eleven hits advance the wave.
+  The redesign adds a start screen and changes the launch paths. Browser audio
+  starts muted. Compare plays the original sound effects. Press M in Processing
+  to toggle sound.
+- **Loupe** magnifies a 50-pixel sample of the displayed picture. The redesign
+  looks into the full-resolution image. Both use the same new harbor illustration.
+- **Merge Sort** originally left the window blank and printed six numbers in
+  the console. The gallery shows that output below the drawing area. The new
+  edition moves each value into place.
+- **Box2D Test** uses a small [BoxWrap2D adapter](box2dtest/Physics.java) for the
+  original rectangle, gravity, border and debug colors. The redesign adds spin
+  and lets you choose a starting point.
 
-- The two desktop physics sketches use [JBox2D 2.2.1.1](https://central.sonatype.com/artifact/org.jbox2d/jbox2d-library/2.2.1.1) directly. Each includes the same [licensed library](JBOX2D-LICENSE.txt) in its `code/` folder so it can run independently.
-- The gallery uses Canvas 2D, [Planck.js 1.5.1](https://github.com/piqnt/planck.js) ([MIT notice](docs/vendor/planck-LICENSE.txt)) and [DM Sans](https://github.com/googlefonts/dm-fonts) ([OFL notice](docs/vendor/dm-sans-LICENSE.txt)). All runtime assets are served locally.
+The public history excludes the original media. Fresh pixel art, synthesized
+sounds, a system font and an AI-generated harbor replace it. The browser runs
+the original sketch logic at the archived dimensions and frame rates. Font
+metrics, edge smoothing and floating-point physics can differ from desktop
+Processing. See [credits and licenses](https://seasalim.github.io/processing/credits.html).
 
 ## Verification
 
-On Windows, pass the folder containing `Processing.exe` to PowerShell 7.
-The script uses the bundled JDK and Java Mode compiler. It builds each sketch,
-renders a PNG and checks physics, gameplay and merge results in an isolated
-sketchbook under `.work/`. Use `-Sketch loupe` for a single sketch or
-`-BuildOnly` to skip rendering and behavior tests.
+On Windows, use PowerShell 7 and the folder containing `Processing.exe`.
+The script builds and renders both editions, then checks controls, physics,
+scoring and merge results in an isolated sketchbook under `.work/`.
 
 ```powershell
 ./scripts/verify.ps1 -Processing 'C:\path\to\Processing'
 ```
 
-GitHub Pages serves [docs/](docs/) from `main`. To preview locally, run
-`python -m http.server 8823 --bind 127.0.0.1 --directory docs` and open
-[the local gallery](http://127.0.0.1:8823/). The site needs no build step.
+Use `-Edition Original` or `-Edition Reimagined` for one set, `-Sketch loupe`
+for one experiment, or `-BuildOnly` to skip rendering and behavior checks.
 
-For the optional Chromium checks, keep the preview running. In a second
-terminal with Node.js installed, run the following from the repository root.
+GitHub Pages serves [docs/](docs/) from `main`. To preview the static site, run
+`python -m http.server 8823 --bind 127.0.0.1 --directory docs` and open
+[the local gallery](http://127.0.0.1:8823/). No build is needed.
+
+For optional browser checks, leave the preview running and use a second
+terminal with Node.js installed.
 
 ```sh
 npm install --prefix .work --no-save --no-package-lock --ignore-scripts playwright-core@1.61.0 axe-core@4.11.1
 node .work/node_modules/playwright-core/cli.js install chromium --only-shell
 node scripts/gallery.cjs
+node scripts/originals/parity.cjs
 ```
 
-To check a deployed site, pass its URL with a trailing slash. The optional
-second argument selects the browser engine.
+Both scripts accept a URL with a trailing slash and a browser engine.
+The first checks interactions, navigation, links and accessibility.
+The second compares seeded browser draws with Processing 4 reference frames.
 
 ```sh
 node .work/node_modules/playwright-core/cli.js install firefox webkit
 node scripts/gallery.cjs https://seasalim.github.io/processing/ firefox
-node scripts/gallery.cjs https://seasalim.github.io/processing/ webkit
+node scripts/originals/parity.cjs https://seasalim.github.io/processing/ webkit
 ```
 
 See [AGENTS.md](AGENTS.md) and the [engineering notes](ENGINEERING.md) for

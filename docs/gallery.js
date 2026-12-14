@@ -30,6 +30,7 @@ function showFeature(index) {
   select('headline').textContent = sketch.name;
   select('caption').textContent = sketch.caption;
   select('launch').href = '#' + sketch.id;
+  select('compare-feature').href = '#' + sketch.id + '/compare';
   select('current').textContent = two(featureIndex + 1);
   select('total').textContent = two(featured.length);
   syncPreview();

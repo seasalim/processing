@@ -1,36 +1,43 @@
-// globals
-float angle = 0;
-int digit = 10;
-PImage p;
-PImage m;
+// Inspect the harbor at 4x. Sample the source image even at the edges.
+PImage harbor;
+PGraphics lens;
+PImage aperture;
+final int DIAMETER = 200;
+final int ZOOM = 4;
 
-// setup
-void setup()
-{
+void setup() {
   size(640, 480);
-  smooth();
+  pixelDensity(1);
   noCursor();
-  p = loadImage("image.jpg");
-  m = loadImage("smallmask.jpg");
-  frameRate(60);
+  harbor = loadImage("harbor.jpg");
+  lens = createGraphics(DIAMETER, DIAMETER);
+
+  PGraphics mask = createGraphics(DIAMETER, DIAMETER);
+  mask.beginDraw();
+  mask.background(0);
+  mask.noStroke();
+  mask.circle(DIAMETER / 2, DIAMETER / 2, DIAMETER);
+  mask.endDraw();
+  aperture = mask.get();
 }
 
-// draw
-void draw()
-{
-  image(p, 0, 0, width, height); 
-  PImage g = get(mouseX-25, mouseY-25, 50, 50);
-  println("g = " + g.width + " , " + g.height);
-  if ((g.width == 50) && (g.height == 50))
-  {
-    g.mask(m);
-  }
-  image(g, mouseX-100, mouseY-100, 200, 200);
-  //image(m, 0, 0);
-  strokeWeight(20);
-  stroke(100);
+void draw() {
+  int x = constrain(mouseX, 0, width);
+  int y = constrain(mouseY, 0, height);
+  int radius = DIAMETER / 2;
+  image(harbor, 0, 0, width, height);
+
+  lens.beginDraw();
+  lens.image(harbor, radius - x * ZOOM, radius - y * ZOOM, width * ZOOM, height * ZOOM);
+  lens.endDraw();
+  lens.mask(aperture);
+  image(lens, x - radius, y - radius);
+
   noFill();
-  //ellipse(mouseX, mouseY, 200, 200);
+  stroke(20, 30, 40);
+  strokeWeight(6);
+  circle(x, y, DIAMETER);
+  stroke(255);
+  strokeWeight(2);
+  circle(x, y, DIAMETER - 6);
 }
-
-

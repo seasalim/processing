@@ -12,8 +12,6 @@ void setup()
   for (int i=-(FRAMERATE/2); i < (FRAMERATE/2); i++)
   {
     intensity[i+(FRAMERATE/2)] = 255 + (i < 0 ? i : -i);
-    print(intensity[i+(FRAMERATE/2)]);  
-    print(" ");
   }
 }
 

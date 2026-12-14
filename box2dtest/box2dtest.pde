@@ -1,32 +1,60 @@
-import org.jbox2d.util.nonconvex.*;
-import org.jbox2d.dynamics.contacts.*;
-import org.jbox2d.testbed.*;
-import org.jbox2d.collision.*;
-import org.jbox2d.common.*;
-import org.jbox2d.dynamics.joints.*;
-import org.jbox2d.p5.*;
+import org.jbox2d.common.Vec2;
+import org.jbox2d.collision.shapes.PolygonShape;
 import org.jbox2d.dynamics.*;
 
-Physics physics; // The physics handler: we'll see more of this later
+// Positive Y points down, as it does in Processing.
+final float SCALE = 30;
+World world;
+Body block;
 
 void setup() {
-  size(640,480,P3D);
-  frameRate(60);
+  size(640, 480);
+  rectMode(CENTER);
   initScene();
 }
 
-void draw() {
-  background(0);
-
-  if (keyPressed) {
-    //Reset everything
-    physics.destroy();
-    initScene();
-  }
+void initScene() {
+  world = new World(new Vec2(0, 10));
+  box(width / 2, height - 20, width, 40, BodyType.STATIC);
+  block = box(320, 250, 40, 100, BodyType.DYNAMIC);
+  block.setAngularVelocity(0.6);
 }
 
-void initScene() {
-  physics = new Physics(this, width, height);
-  physics.setDensity(1.0);
-  physics.createRect(300,200,340,300);
+Body box(float x, float y, float w, float h, BodyType type) {
+  BodyDef body = new BodyDef();
+  body.type = type;
+  body.position.set(x / SCALE, y / SCALE);
+
+  PolygonShape shape = new PolygonShape();
+  shape.setAsBox(w / (2 * SCALE), h / (2 * SCALE));
+  Body result = world.createBody(body);
+  Fixture fixture = result.createFixture(shape, 1);
+  fixture.setRestitution(0.45);
+  fixture.setFriction(0.6);
+
+  return result;
+}
+
+void draw() {
+  world.step(1.0 / 60, 8, 3);
+  background(#141620);
+  stroke(#484D66);
+  line(0, height - 40, width, height - 40);
+
+  Vec2 position = block.getPosition();
+  translate(position.x * SCALE, position.y * SCALE);
+  rotate(block.getAngle());
+  noStroke();
+  fill(#FF975A);
+  rect(0, 0, 40, 100, 3);
+  fill(#2A2435);
+  circle(0, -31, 10);
+}
+
+void keyPressed() {
+  initScene();
+}
+
+void mousePressed() {
+  initScene();
 }

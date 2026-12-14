@@ -1,0 +1,12 @@
+* text=auto
+*.pde text eol=lf
+*.properties text eol=lf
+*.js text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.md text eol=lf
+*.jar binary
+*.woff2 binary
+*.jpg binary
+*.png binary
+docs/vendor/** linguist-vendored

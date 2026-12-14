@@ -3,12 +3,13 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { createRequire } = require('node:module');
 const fromWork = createRequire(path.resolve(__dirname, '../.work/local.cjs'));
-const { chromium } = fromWork('playwright-core');
+const playwright = fromWork('playwright-core');
 const base = process.argv[2] ?? 'http://127.0.0.1:8823/';
+const engine = process.argv[3] ?? 'chromium';
 const issues = [];
 
 function monitor(page) {
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(15000);
   page.on('pageerror', err => issues.push(err.message));
   page.on('console', msg => {
     if (msg.type() === 'error') issues.push(msg.text());
@@ -19,6 +20,8 @@ function monitor(page) {
 }
 
 async function accessibility(page, label) {
+  // Check the finished dialog, including its final foreground and background colors.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map(a => a.finished)));
   await page.addScriptTag({ path: fromWork.resolve('axe-core/axe.min.js') });
   const violations = await page.evaluate(async () => {
     const report = await window.axe.run(document, {
@@ -92,10 +95,16 @@ async function checkCollection(browser) {
     await page.keyboard.press('Space');
 
     if (id === 'angrypigs') {
-      await page.click('#audio');
-      assert.equal(await page.getAttribute('#audio', 'aria-label'), 'Mute sound');
+      const supportsAudio = await page.evaluate(() => !!window.AudioContext);
+      assert.equal(await page.isVisible('#audio'), supportsAudio);
+
+      if (supportsAudio) {
+        await page.click('#audio');
+        assert.equal(await page.getAttribute('#audio', 'aria-label'), 'Mute sound');
+      }
+
       await page.click('#stage');
-      await page.click('#audio');
+      if (supportsAudio) await page.click('#audio');
       await accessibility(page, 'Player');
     }
 
@@ -134,17 +143,18 @@ async function checkCollection(browser) {
 
 async function checkTouch(browser) {
   const page = await browser.newPage({
-    viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce'
+    viewport: { width: 375, height: 812 }, isMobile: engine !== 'firefox',
+    hasTouch: true, reducedMotion: 'reduce'
   });
   monitor(page);
   await page.goto(base + '#loupe');
-  await page.waitForSelector('#stage[data-id="loupe"]');
+  await page.waitForSelector('#stage[data-id="loupe"]:focus');
   await painted(page);
   assert.equal(await page.getAttribute('#toggle', 'aria-label'), 'Play sketch');
   await page.tap('#stage');
   assert.equal(await page.getAttribute('#toggle', 'aria-label'), 'Pause sketch');
   await page.reload();
-  await page.waitForSelector('#stage[data-id="loupe"]');
+  await page.waitForSelector('#stage[data-id="loupe"]:focus');
   await page.tap('#player .dismiss');
   assert.equal(page.url(), base);
 
@@ -163,7 +173,8 @@ async function checkTouch(browser) {
 }
 
 async function main() {
-  const browser = await chromium.launch();
+  assert.ok(['chromium', 'firefox', 'webkit'].includes(engine), 'Unknown browser engine');
+  const browser = await playwright[engine].launch();
 
   try {
     await checkCollection(browser);

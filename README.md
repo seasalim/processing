@@ -12,6 +12,8 @@ The gallery pairs each live browser interpretation with a **Processing frame**
 captured from the desktop sketch. The original Rain and Harmonic source files
 are identical. Buildings and Nightfall differ mostly in frame rate. Both
 pairs are preserved here, with distinct interpretations in the browser.
+The game starts muted in the browser. Use the sound button to enable the
+arcade tones when Web Audio is available.
 
 ## Run in Processing
 
@@ -71,6 +73,14 @@ node .work/node_modules/playwright-core/cli.js install chromium --only-shell
 node scripts/gallery.cjs
 ```
 
-The last command also accepts a deployed gallery URL with a trailing slash.
+To check a deployed site, pass its URL with a trailing slash. The optional
+second argument selects the browser engine.
+
+```sh
+node .work/node_modules/playwright-core/cli.js install firefox webkit
+node scripts/gallery.cjs https://seasalim.github.io/processing/ firefox
+node scripts/gallery.cjs https://seasalim.github.io/processing/ webkit
+```
+
 See [AGENTS.md](AGENTS.md) and the [engineering notes](ENGINEERING.md) for
 the project’s conventions.

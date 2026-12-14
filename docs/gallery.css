@@ -304,6 +304,13 @@ sup {
 .card:is(:hover, :focus-visible) h3 { color: var(--blue); }
 .card:hover canvas { transform: scale(1.045); }
 
+/* Put the last four sketches together when the whole collection is visible. */
+@media (min-width: 981px) {
+  #grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .card { grid-column: span 4; }
+  #grid:not(:has([hidden])) .card:nth-last-child(-n + 4) { grid-column: span 3; }
+}
+
 footer {
   padding-block: 28px 38px;
   border-top: 1px solid var(--edge);

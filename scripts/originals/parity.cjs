@@ -103,7 +103,7 @@ async function main() {
     const page = await browser.newPage();
     await page.goto(base);
     const results = await page.evaluate(checkFrames);
-    assert.equal(results.length, 11);
+    assert.equal(results.length, 10);
     const fps = { buildings: 20, nightfall: 30, angrypigs: 30, lights: 120, circle: 1 };
     for (const { id, mean, marked, output, fps: rate } of results) {
       console.log(id, 'mean absolute channel difference', mean.toFixed(3), 'of 255');

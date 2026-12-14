@@ -16,7 +16,6 @@ public class Sketchbook {
       case "box2dtest" -> new box2dtest();
       case "buildings" -> new buildings();
       case "circle" -> new circle();
-      case "harmonic" -> new harmonic();
       case "lights" -> new lights();
       case "loupe" -> new loupe();
       case "mergesort" -> new mergesort();

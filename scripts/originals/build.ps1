@@ -17,7 +17,12 @@ $revision = '89f2e1650df57c17fecf9a7405cc1bba7da00c1f'
 $library = (Resolve-Path -LiteralPath $Fisica).Path
 $target = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
 
-git -C $root archive --format=zip "--output=$work/code.zip" $revision
+# The import includes a duplicate of Rain. Only include sketches still in the book.
+$sketches = Get-ChildItem -LiteralPath $root -Directory | Where-Object {
+    Test-Path -LiteralPath "$($_.FullName)/$($_.Name).pde"
+}
+if (!$sketches) { throw 'No restored sketches found' }
+git -C $root archive --format=zip "--output=$work/code.zip" $revision -- $sketches.Name
 if ($LASTEXITCODE) { throw 'The full Git history is needed to rebuild the original sketches.' }
 Expand-Archive -LiteralPath "$work/code.zip" -DestinationPath "$work/archive"
 Copy-Item "$PSScriptRoot/java/*" -Destination $source -Recurse

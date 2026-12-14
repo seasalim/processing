@@ -118,8 +118,10 @@ function path(id, version) {
 export function setupPlayer(getList, onChange) {
   async function route(restart = false) {
     const [id, version] = location.hash.slice(1).split('/');
-    const sketch = byId.get(id);
     const target = modes.some(b => b.dataset.mode === version) ? version : 'reimagined';
+    // Old bookmarks point to a second copy of Rain in the 2015 archive.
+    const sketch = byId.get(id === 'harmonic' ? 'rain' : id);
+    if (sketch && id !== sketch.id) history.replaceState(history.state, '', path(sketch.id, target));
     if (!restart && sketch === selected && target === mode && dialog.open) return;
 
     const current = ++sequence;

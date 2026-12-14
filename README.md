@@ -1,15 +1,15 @@
 # Processing Sketchbook
 
-[![A ribbon of light from Harmonic. Play the sketchbook in your browser.](docs/art/cover.png)](https://seasalim.github.io/processing/#harmonic/compare)
+[![A golden moon over the skyline in Nightfall. Play the sketchbook in your browser.](docs/art/nightfall.png)](https://seasalim.github.io/processing/#nightfall/compare)
 
-**[Open the gallery](https://seasalim.github.io/processing/)** · [Compare Harmonic](https://seasalim.github.io/processing/#harmonic/compare) · [Download all 22 Processing sketches](https://github.com/seasalim/processing/archive/refs/heads/main.zip)
+**[Open the gallery](https://seasalim.github.io/processing/)** · [Compare Nightfall](https://seasalim.github.io/processing/#nightfall/compare) · [Download all 20 Processing sketches](https://github.com/seasalim/processing/archive/refs/heads/main.zip)
 
-Salim Alam’s eleven Processing experiments from 2015, each paired with a new
+Salim Alam’s ten Processing experiments from 2015, each paired with a new
 interpretation. Select **Original** to play the 2015 code, **Reimagined** to try
 the new design, or **Compare** to play both with one pointer. On a phone the
 panes stack. Pause, restart and full screen apply to both panes.
 
-Try [the original Nightfall](https://seasalim.github.io/processing/#nightfall/original)
+Try [the original Rain](https://seasalim.github.io/processing/#rain/original)
 or [the new Loupe](https://seasalim.github.io/processing/#loupe).
 Share the address bar link to open the same sketch and view. With a canvas
 focused, use the arrow keys to move, Enter to click and Escape to close.
@@ -22,13 +22,12 @@ focused, use the arrow keys to move, Enter to click and Escape to close.
 
 | Play both | Original · Processing 4 | Reimagined · Processing 4 and web | Try this |
 | --- | --- | --- | --- |
-| [Nightfall](https://seasalim.github.io/processing/#nightfall/compare) | [.pde](nightfall/nightfall.pde) | [.pde](reimagined/nightfall/nightfall.pde) · [.js](docs/sketches/city.js#L61) | Move across either sky to turn day into night. |
-| [SMPTE](https://seasalim.github.io/processing/#smpte/compare) | [.pde](smpte/smpte.pde) | [.pde](reimagined/smpte/smpte.pde) · [.js](docs/sketches/studies.js#L21) | Hold to freeze the countdown. |
-| [Rain](https://seasalim.github.io/processing/#rain/compare) | [.pde](rain/rain.pde) | [.pde](reimagined/rain/rain.pde) · [.js](docs/sketches/particles.js#L110) | Drag to steer the falling drops. |
-| [Angry Pigs](https://seasalim.github.io/processing/#angrypigs/compare) | [.pde](angrypigs/angrypigs.pde) | [.pde](reimagined/angrypigs/angrypigs.pde) · [.js](docs/sketches/physics.js#L203) | Click birds to protect the pigs. Press Space after game over. |
-| [Harmonic](https://seasalim.github.io/processing/#harmonic/compare) | [.pde](harmonic/harmonic.pde) | [.pde](reimagined/harmonic/harmonic.pde) · [.js](docs/sketches/particles.js#L14) | Drag to scatter drops and twist the ribbons of light. |
 | [Loupe](https://seasalim.github.io/processing/#loupe/compare) | [.pde](loupe/loupe.pde) | [.pde](reimagined/loupe/loupe.pde) · [.js](docs/sketches/studies.js#L186) | Move the 4× lens around the harbor. |
-| [Circle](https://seasalim.github.io/processing/#circle/compare) | [.pde](circle/circle.pde) | [.pde](reimagined/circle/circle.pde) · [.js](docs/sketches/particles.js#L150) | The original is still. Move to change the new rings. |
+| [SMPTE](https://seasalim.github.io/processing/#smpte/compare) | [.pde](smpte/smpte.pde) | [.pde](reimagined/smpte/smpte.pde) · [.js](docs/sketches/studies.js#L21) | Hold to freeze the countdown. |
+| [Rain](https://seasalim.github.io/processing/#rain/compare) | [.pde](rain/rain.pde) | [.pde](reimagined/rain/rain.pde) · [.js](docs/sketches/particles.js#L13) | Drag to steer the falling drops. |
+| [Angry Pigs](https://seasalim.github.io/processing/#angrypigs/compare) | [.pde](angrypigs/angrypigs.pde) | [.pde](reimagined/angrypigs/angrypigs.pde) · [.js](docs/sketches/physics.js#L203) | Click birds to protect the pigs. Press Space after game over. |
+| [Nightfall](https://seasalim.github.io/processing/#nightfall/compare) | [.pde](nightfall/nightfall.pde) | [.pde](reimagined/nightfall/nightfall.pde) · [.js](docs/sketches/city.js#L61) | Move across either sky to turn day into night. |
+| [Circle](https://seasalim.github.io/processing/#circle/compare) | [.pde](circle/circle.pde) | [.pde](reimagined/circle/circle.pde) · [.js](docs/sketches/particles.js#L53) | The original is still. Move to change the new rings. |
 | [Lights](https://seasalim.github.io/processing/#lights/compare) | [.pde](lights/lights.pde) | [.pde](reimagined/lights/lights.pde) · [.js](docs/sketches/studies.js#L80) | Drag a disk among ten pulsing lights. |
 | [Merge Sort](https://seasalim.github.io/processing/#mergesort/compare) | [.pde](mergesort/mergesort.pde) | [.pde](reimagined/mergesort/mergesort.pde) · [.js](docs/sketches/studies.js#L129) | Compare the 2015 console output with the animated merge. |
 | [Buildings](https://seasalim.github.io/processing/#buildings/compare) | [.pde](buildings/buildings.pde) | [.pde](reimagined/buildings/buildings.pde) · [.js](docs/sketches/city.js#L138) | Move horizontally for dusk, vertically for the new skyline’s height. |
@@ -39,18 +38,16 @@ focused, use the arrow keys to move, Enter to click and Escape to close.
 1. Install [Processing](https://processing.org/download/) and select Java Mode.
    Both sets have been tested with [Processing 4.5.8](https://github.com/processing/processing4/releases/tag/processing-1436-4.5.8) on Windows.
 2. Clone this repository or extract the download. Keep each sketch’s folder intact.
-3. Open [harmonic/harmonic.pde](harmonic/harmonic.pde) or
-   [reimagined/harmonic/harmonic.pde](reimagined/harmonic/harmonic.pde) and
+3. Open [nightfall/nightfall.pde](nightfall/nightfall.pde) or
+   [reimagined/nightfall/nightfall.pde](reimagined/nightfall/nightfall.pde) and
    press **Run**. The required libraries and media are included.
 
 ## What changed since 2015
 
-[Harmonic](https://github.com/seasalim/processing/blob/89f2e1650df57c17fecf9a7405cc1bba7da00c1f/harmonic/harmonic.pde)
-and [Rain](https://github.com/seasalim/processing/blob/89f2e1650df57c17fecf9a7405cc1bba7da00c1f/rain/rain.pde)
-were byte-for-byte identical in the Bitbucket import. Both originals still draw
-1,000 blue drops and a rotating grid. The new Harmonic explores the sine term
-in their motion. Buildings and Nightfall shared a skyline at 20 and 30 frames
-per second. Each now has its own redesign.
+The Bitbucket archive held two identical copies of Rain. The gallery keeps
+one, and links to the duplicate now open Rain in the same view. Buildings
+and Nightfall shared a skyline at 20 and 30 frames per second respectively.
+Each has its own redesign.
 
 - **Angry Pigs** starts immediately in Original. Eleven hits advance the wave.
   The redesign adds a start screen and changes the launch paths. Browser audio

@@ -37,7 +37,7 @@ export class Surface {
   }
 
   color(argb) {
-    // The two particle sketches select from the same thousand fills every frame.
+    // Rain uses the same thousand fills every frame.
     let css = this.colors.get(argb);
     if (css === undefined) {
       const rgb = argb & 0xffffff;

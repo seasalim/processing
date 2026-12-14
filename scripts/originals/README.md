@@ -1,6 +1,7 @@
 # How Original runs in the browser
 
-The player runs the 2015 sketch logic. [build.ps1](build.ps1) extracts the
+The player runs the 2015 sketch logic. [build.ps1](build.ps1) extracts each
+top-level sketch from the
 [code-only import](https://github.com/seasalim/processing/tree/89f2e1650df57c17fecf9a7405cc1bba7da00c1f)
 into a temporary directory. [Preprocess.java](Preprocess.java) runs Processing’s
 Java Mode preprocessor and removes imports for the replaced media and BoxWrap2D
@@ -13,7 +14,7 @@ demand. No compiler or remote service is involved during playback.
   resolution, fixed time step and input state.
 - [processing.core](java/processing/core/) supplies the drawing calls these
   sketches use. The [Canvas surface](../../docs/originals/surface.js) preserves
-  the bitmap between frames, including Harmonic and Rain’s accumulating trails.
+  the bitmap between frames, including Rain’s accumulating trails.
   It shows Merge Sort’s console result and skips repetitive diagnostic logging.
 - The original game runs the Fisica and JBox2D JARs shipped in
   [angrypigs/code/](../../angrypigs/code/). Contact events use Fisica’s listener

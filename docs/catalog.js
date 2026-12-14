@@ -1,17 +1,16 @@
-import { harmonic, rain, circle } from './sketches/particles.js';
+import { rain, circle } from './sketches/particles.js';
 import { nightfall, buildings } from './sketches/city.js';
 import { smpte, lights, merge, loupe, loadHarbor } from './sketches/studies.js';
 import { angryPigs, box, loadPhysics } from './sketches/physics.js';
 
 export const sketches = [
   {
-    id: 'nightfall', name: 'Nightfall', category: 'Interactive', make: nightfall,
-    detail: 'A skyline at dusk',
-    caption: 'Watch the city light up at dusk.',
-    hint: 'Move left for daylight and right for night. Watch the windows wake up.',
-    source: 'city.js#L61', ratio: 2,
-    original: 'Move right to darken the sky and reveal the stars. The 2015 sketch runs at 30 frames per second.',
-    both: 'Move across either sky to change the time of day in both cities.'
+    id: 'loupe', name: 'Loupe', category: 'Interactive', make: loupe, load: loadHarbor,
+    detail: 'A handheld lens',
+    hint: 'Move the 4× lens across the harbor. Can you find the otter with a starfish?',
+    source: 'studies.js#L186', ratio: 4 / 3,
+    original: 'Move to magnify a 50-pixel square four times. The original lens uses a circular mask.',
+    both: 'Move over either harbor. The original magnifies the screen pixels. The new lens samples the full image.'
   },
   {
     id: 'smpte', name: 'SMPTE', category: 'Motion', make: smpte,
@@ -26,9 +25,9 @@ export const sketches = [
     detail: 'Particle trails',
     caption: 'Bend a downpour with a little wind.',
     hint: 'Press and drag to send the rain sideways. Release to let it fall straight down.',
-    source: 'particles.js#L110', ratio: 4 / 3,
-    original: 'Hold and drag to scatter new drops. Rain and Harmonic have identical code in the 2015 archive.',
-    both: 'Drag in either pane to change the rain. In 2015, Rain and Harmonic used identical code.'
+    source: 'particles.js#L13', ratio: 4 / 3,
+    original: 'Hold and drag to scatter new drops. Watch their trails build up behind the rotating grid.',
+    both: 'Drag in either pane to scatter the original drops and steer the new downpour.'
   },
   {
     id: 'angrypigs', name: 'Angry Pigs', category: 'Physics', make: angryPigs, load: loadPhysics,
@@ -39,28 +38,20 @@ export const sketches = [
     both: 'The original starts immediately. Tap to start the remake, then aim in either pane. Space restarts a finished game.'
   },
   {
-    id: 'harmonic', name: 'Harmonic', category: 'Motion', make: harmonic,
-    detail: 'Sine waves',
-    caption: 'A thousand points, moving in waves.',
-    hint: 'Move to bend the wave. Press and hold to wind the strands together.',
-    source: 'particles.js#L14', ratio: 4 / 3,
-    original: 'Hold and drag to scatter new drops. The 2015 Harmonic and Rain files are identical.',
-    both: 'The 2015 Harmonic and Rain files are identical. Drag in either pane to scatter drops and twist the new wave.'
-  },
-  {
-    id: 'loupe', name: 'Loupe', category: 'Interactive', make: loupe, load: loadHarbor,
-    detail: 'A handheld lens',
-    hint: 'Move the 4× lens across the harbor. Can you find the otter with a starfish?',
-    source: 'studies.js#L186', ratio: 4 / 3,
-    original: 'Move to magnify a 50-pixel square four times. The original lens uses a circular mask.',
-    both: 'Move over either harbor. The original magnifies the screen pixels. The new lens samples the full image.'
+    id: 'nightfall', name: 'Nightfall', category: 'Interactive', make: nightfall,
+    detail: 'A skyline at dusk',
+    caption: 'Watch the city light up at dusk.',
+    hint: 'Move left for daylight and right for night. Watch the windows wake up.',
+    source: 'city.js#L61', ratio: 2,
+    original: 'Move right to darken the sky and reveal the stars. The 2015 sketch runs at 30 frames per second.',
+    both: 'Move across either sky to change the time of day in both cities.'
   },
   {
     id: 'circle', name: 'Circle', category: 'Math', make: circle,
     detail: 'Point geometry',
     caption: 'Trace a circle, one point at a time.',
     hint: 'Move horizontally to change the number of points. Move up and down to twist the rings.',
-    source: 'particles.js#L150', ratio: 1,
+    source: 'particles.js#L53', ratio: 1,
     original: 'This still circle plots two points for each x coordinate, using both roots of the circle equation.',
     both: 'The original circle stays still. Move over either pane to change the number of points and twist the rings.'
   },
@@ -99,4 +90,4 @@ export const sketches = [
 ];
 
 export const byId = new Map(sketches.map(sketch => [sketch.id, sketch]));
-export const featured = ['harmonic', 'nightfall', 'rain', 'circle'].map(id => byId.get(id));
+export const featured = ['nightfall', 'rain', 'circle'].map(id => byId.get(id));

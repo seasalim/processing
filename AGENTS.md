@@ -6,9 +6,9 @@ Keep these small experiments easy to open, read and play. Follow the
 - Each top-level sketch is the Processing 4 restoration. Its new edition is
   in `reimagined/<name>/`. Both run alone in Java Mode from a fresh checkout.
   Keep the folder and main `.pde` name identical.
-- Preserve the original experiments and controls. Harmonic and Rain shared
-  source in 2015, and Buildings and Nightfall were close variants. Keep all
-  four entry points. Explain intentional changes in the README.
+- Preserve the original experiments and controls. Keep one copy of Rain.
+  Buildings and Nightfall are distinct variants with different frame rates.
+  Explain intentional changes in the README.
 - `docs/` is the public GitHub Pages site. Keep it static. Use relative paths
   and keep each player link pointed at the code for the visible edition.
 - The original browser module is compiled from the 2015 import. Follow the

@@ -44,6 +44,18 @@ async function noOverflow(page) {
   assert.ok(!overflow, 'Horizontal overflow at ' + JSON.stringify(page.viewportSize()));
 }
 
+async function checkRows(page, expected) {
+  const counts = await page.locator('.card:visible').evaluateAll(cards => {
+    const rows = new Map();
+    for (const card of cards) {
+      const y = card.offsetTop;
+      rows.set(y, (rows.get(y) ?? 0) + 1);
+    }
+    return [...rows.values()];
+  });
+  assert.deepEqual(counts, expected, 'Card layout at ' + page.viewportSize().width);
+}
+
 async function painted(page, selector = '#stage') {
   await page.waitForFunction(selector => {
     const canvas = document.querySelector(selector);
@@ -96,18 +108,32 @@ async function checkCollection(browser) {
   await page.goto(base);
   await page.waitForSelector('.card');
   const ids = await page.locator('.card').evaluateAll(links => links.map(a => a.hash.slice(1)));
-  assert.equal(new Set(ids).size, 11);
+  assert.equal(ids.length, 10);
+  assert.equal(new Set(ids).size, 10);
+  assert.ok(!ids.includes('harmonic'));
+  assert.equal(await page.textContent('#count'), '10');
 
   await page.click('#animate');
   assert.equal(await page.getAttribute('#animate', 'aria-label'), 'Play preview');
-  await page.click('#forward');
-  assert.equal(await page.textContent('#headline'), 'Nightfall');
+  assert.equal(await page.textContent('#total'), '03');
+  for (const title of ['Nightfall', 'Rain', 'Circle']) {
+    const id = title.toLowerCase();
+    assert.equal(await page.textContent('#headline'), title);
+    assert.equal(await page.getAttribute('#launch', 'href'), '#' + id);
+    assert.equal(await page.getAttribute('#compare-feature', 'href'), '#' + id + '/compare');
+    await page.click('#forward');
+  }
+  assert.equal(await page.textContent('#current'), '01');
   await page.click('#back');
+  assert.equal(await page.textContent('#headline'), 'Circle');
+  await page.click('#forward');
   await accessibility(page, 'Gallery');
 
-  for (const [name, count] of [['Interactive', 3], ['Motion', 3], ['Math', 3], ['Physics', 2], ['All', 11]]) {
+  for (const [name, count] of [['Interactive', 3], ['Motion', 2], ['Math', 3], ['Physics', 2], ['All', 10]]) {
     await page.getByRole('button', { name, exact: true }).click();
     assert.equal(await page.locator('.card:visible').count(), count);
+    assert.equal(await page.textContent('#count'), String(count));
+    await checkRows(page, name === 'All' ? [3, 3, 4] : [count]);
   }
 
   await page.click('#about-button');
@@ -150,7 +176,6 @@ async function checkCollection(browser) {
     } else {
       await painted(page, '#original');
     }
-    if (id === 'harmonic') assert.match(await page.textContent('#instructions'), /Rain.*identical/);
     await page.click('#compare');
     await version(page, id, 'compare');
     const a = await page.locator('#original').boundingBox();
@@ -175,18 +200,18 @@ async function checkCollection(browser) {
   }
 
   await page.click('#compare-feature');
-  await version(page, 'harmonic', 'compare');
+  await version(page, 'nightfall', 'compare');
   await accessibility(page, 'Side by side');
   await page.click('#expand-view');
   await page.waitForSelector('#expand-view[aria-label="Exit full screen"]');
   await page.click('#expand-view');
   await page.waitForSelector('#expand-view[aria-label="Enter full screen"]');
   await page.click('#next');
-  await version(page, 'loupe', 'compare');
-  assert.equal(await page.textContent('#name'), 'Loupe');
+  await version(page, 'circle', 'compare');
+  assert.equal(await page.textContent('#name'), 'Circle');
   await page.click('#prev');
-  await version(page, 'harmonic', 'compare');
-  assert.equal(await page.textContent('#name'), 'Harmonic');
+  await version(page, 'nightfall', 'compare');
+  assert.equal(await page.textContent('#name'), 'Nightfall');
   await page.goBack();
   await page.waitForSelector('#player', { state: 'hidden' });
   await page.click('#surprise');
@@ -194,6 +219,18 @@ async function checkCollection(browser) {
   await page.goto(base + 'credits.html');
   await accessibility(page, 'Credits');
   assert.ok(await page.isVisible('a[href="vendor/fisica-source.zip"]'));
+  for (const mode of ['reimagined', 'original', 'compare']) {
+    const suffix = mode === 'reimagined' ? '' : '/' + mode;
+    await page.goto(base + '#harmonic' + suffix);
+    await page.waitForURL(base + '#rain' + suffix);
+    await version(page, 'rain', mode);
+    assert.equal(await page.textContent('#name'), 'Rain');
+    await checkSources(page, 'rain');
+    await page.click('#player .dismiss');
+    await page.waitForSelector('#player', { state: 'hidden' });
+    assert.equal(page.url(), base);
+  }
+  console.log('Passed legacy bookmarks in all three views');
   await page.close();
 }
 
@@ -225,22 +262,23 @@ async function checkTouch(browser) {
   await page.tap('#player .dismiss');
   assert.equal(page.url(), base);
 
-  for (const width of [320, 390, 560, 620, 768, 980, 1280]) {
+  for (const width of [320, 390, 560, 620, 768, 980, 981, 1280]) {
     await page.setViewportSize({ width, height: 810 });
     await noOverflow(page);
+    await checkRows(page, width <= 560 ? Array(10).fill(1) : width <= 980 ? Array(5).fill(2) : [3, 3, 4]);
     await page.tap('#launch');
-    await page.waitForSelector('#stage[data-id="harmonic"]');
+    await page.waitForSelector('#stage[data-id="nightfall"]');
     await noOverflow(page);
     await page.tap('#compare');
-    await version(page, 'harmonic', 'compare');
+    await version(page, 'nightfall', 'compare');
     await page.tap('#original', { position: { x: 75, y: 90 } });
     assert.equal(await page.getAttribute('#toggle', 'aria-label'), 'Pause both sketches');
     await page.tap('#player .dismiss');
     await page.waitForSelector('#player', { state: 'hidden' });
   }
 
-  await page.goto(base + '#harmonic/compare');
-  await version(page, 'harmonic', 'compare');
+  await page.goto(base + '#rain/compare');
+  await version(page, 'rain', 'compare');
   for (const [width, height] of [[320, 568], [390, 844], [667, 375], [800, 600]]) {
     await page.setViewportSize({ width, height });
     await noOverflow(page);

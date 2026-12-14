@@ -1,6 +1,6 @@
 package processing.core;
 
-// This is just the drawing API used by the eleven sketches and Fisica.
+// This is just the drawing API used by the sketches and Fisica.
 public class PGraphics implements PConstants {
   public Surface surface;
   private boolean centered;

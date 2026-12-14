@@ -1,4 +1,6 @@
 * text=auto
+.gitattributes text eol=lf
+docs/vendor/*.txt text eol=lf
 *.pde text eol=lf
 *.properties text eol=lf
 *.js text eol=lf
@@ -10,8 +12,11 @@
 *.css text eol=lf
 *.md text eol=lf
 *.jar binary
+*.zip binary
+*.xml text eol=lf
 *.woff2 binary
 *.jpg binary
 *.png binary
 *.webp binary
 docs/vendor/** linguist-vendored
+docs/vendor/originals.js linguist-generated

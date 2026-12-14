@@ -2,7 +2,7 @@ import java.util.Arrays;
 import org.jbox2d.common.Vec2;
 
 // Run against the classes produced by Processing's own preprocessor.
-public class Behavior {
+public class ReimaginedBehavior {
   public static void main(String[] args) {
     checkMerge();
     checkBox();
@@ -31,6 +31,12 @@ public class Behavior {
 
     test.keyPressed();
     assert Math.abs(test.block.getPosition().y * test.SCALE - 250) < 0.01;
+    test.mouseX = 500;
+    test.mouseY = 190;
+    test.mousePressed();
+    assert Math.abs(test.block.getPosition().x * test.SCALE - 500) < 0.01;
+    assert Math.abs(test.block.getPosition().y * test.SCALE - 190) < 0.01;
+    assert test.block.getAngularVelocity() < 0;
   }
 
   static void checkGame() {

@@ -1,43 +1,28 @@
-// Inspect the harbor at 4x. Sample the source image even at the edges.
-PImage harbor;
-PGraphics lens;
-PImage aperture;
-final int DIAMETER = 200;
-final int ZOOM = 4;
+// Sample the displayed pixels, then mask and enlarge the 50-pixel square.
+PImage p;
+PImage m;
 
 void setup() {
   size(640, 480);
   pixelDensity(1);
+  smooth();
   noCursor();
-  harbor = loadImage("harbor.jpg");
-  lens = createGraphics(DIAMETER, DIAMETER);
+  p = loadImage("harbor.jpg");
 
-  PGraphics mask = createGraphics(DIAMETER, DIAMETER);
+  PGraphics mask = createGraphics(50, 50);
   mask.beginDraw();
   mask.background(0);
   mask.noStroke();
-  mask.circle(DIAMETER / 2, DIAMETER / 2, DIAMETER);
+  mask.fill(255);
+  mask.circle(25, 25, 50);
   mask.endDraw();
-  aperture = mask.get();
+  m = mask.get();
+  frameRate(60);
 }
 
 void draw() {
-  int x = constrain(mouseX, 0, width);
-  int y = constrain(mouseY, 0, height);
-  int radius = DIAMETER / 2;
-  image(harbor, 0, 0, width, height);
-
-  lens.beginDraw();
-  lens.image(harbor, radius - x * ZOOM, radius - y * ZOOM, width * ZOOM, height * ZOOM);
-  lens.endDraw();
-  lens.mask(aperture);
-  image(lens, x - radius, y - radius);
-
-  noFill();
-  stroke(20, 30, 40);
-  strokeWeight(6);
-  circle(x, y, DIAMETER);
-  stroke(255);
-  strokeWeight(2);
-  circle(x, y, DIAMETER - 6);
+  image(p, 0, 0, width, height);
+  PImage g = get(mouseX - 25, mouseY - 25, 50, 50);
+  if (g.width == 50 && g.height == 50) g.mask(m);
+  image(g, mouseX - 100, mouseY - 100, 200, 200);
 }

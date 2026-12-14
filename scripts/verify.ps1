@@ -3,6 +3,8 @@
 param(
     [string]$Processing = "$PSScriptRoot/../.work/Processing",
     [string[]]$Sketch,
+    [ValidateSet('All', 'Original', 'Reimagined')]
+    [string]$Edition = 'All',
     [switch]$BuildOnly
 )
 
@@ -14,43 +16,35 @@ $mode = Join-Path $resources 'modes/java/mode'
 $core = Join-Path $resources 'core/library'
 $run = New-Item -ItemType Directory -Path "$root/.work/check-$([guid]::NewGuid())"
 $preferences = New-Item -ItemType Directory -Path "$run/Processing"
+$drivers = New-Item -ItemType Directory -Path "$run/drivers"
 $book = New-Item -ItemType Directory -Path "$run/sketchbook"
 
-$targets = Get-ChildItem -LiteralPath $root -Directory | Where-Object {
-    Test-Path -LiteralPath "$($_.FullName)/$($_.Name).pde"
-}
+$sets = if ($Edition -eq 'All') { 'Original', 'Reimagined' } else { $Edition }
+$total = 0
 
-if ($Sketch) {
-    foreach ($name in $Sketch) {
-        if ($name -notin $targets.Name) { throw "Unknown sketch $name" }
+function Test-Edition([string]$set) {
+    $sketchRoot = if ($set -eq 'Original') { $root } else { "$root/reimagined" }
+    $output = New-Item -ItemType Directory -Path "$run/$set"
+    $targets = Get-ChildItem -LiteralPath $sketchRoot -Directory | Where-Object {
+        Test-Path -LiteralPath "$($_.FullName)/$($_.Name).pde"
     }
 
-    $targets = $targets | Where-Object { $_.Name -in $Sketch }
-}
-
-if (!$targets) { throw 'No sketches found' }
-
-$version = (Get-Item "$core/core-*.jar").BaseName -replace '^core-', ''
-Write-Host "Processing $version  |  $run"
-$settings = @("sketchbook.path.four=$($book.FullName.Replace('\','/'))", 'update.check=false')
-$settings | Set-Content -LiteralPath "$preferences/preferences.txt" -Encoding utf8NoBOM
-
-if (!$BuildOnly) {
-    & "$resources/jdk/bin/javac.exe" -cp "$core/*" -d $run "$PSScriptRoot/Smoke.java"
-    if ($LASTEXITCODE) { throw 'Could not compile the smoke test' }
-}
-
-$originalAppData = $env:APPDATA
-try {
-    $env:APPDATA = $run.FullName
-    $classpath = @($run.FullName, "$core/*")
+    if ($Sketch) {
+        foreach ($name in $Sketch) {
+            if ($name -notin $targets.Name) { throw "Unknown $set sketch $name" }
+        }
+        $targets = $targets | Where-Object { $_.Name -in $Sketch }
+    }
+    if (!$targets) { throw "No $set sketches found" }
+    $script:total += @($targets).Count
+    $classpath = @($drivers.FullName, "$core/*")
 
     foreach ($folder in $targets) {
         $name = $folder.Name
-        $out = Join-Path $run $name
+        $out = Join-Path $output $name
         $options = @("-Duser.home=$run", "-Dcompose.application.resources.dir=$resources",
                      "-Dprocessing.version=$version", '-cp', "$mode/*", 'processing.mode.java.Commander')
-        Write-Host "Building $name"
+        Write-Host "Building $set/$name"
         & $java @options "--sketch=$($folder.FullName)" "--output=$out" --build
 
         if ($LASTEXITCODE -or !(Test-Path "$out/$name.class")) {
@@ -61,8 +55,8 @@ try {
             $classpath += @($out, "$($folder.FullName)/code/*")
             Push-Location -LiteralPath $folder.FullName
             try {
-                & $java -cp "$run;$out;$core/*;code/*" processing.core.Smoke $name "$run/$name.png"
-                if ($LASTEXITCODE -or !(Test-Path "$run/$name.png")) { throw "$name did not render" }
+                & $java -cp "$drivers;$out;$core/*;code/*" processing.core.Smoke $name "$output/$name.png" $set
+                if ($LASTEXITCODE -or !(Test-Path "$output/$name.png")) { throw "$name did not render" }
             } finally {
                 Pop-Location
             }
@@ -71,14 +65,35 @@ try {
 
     if (!$BuildOnly -and !$Sketch) {
         $cp = $classpath -join ';'
-        & "$resources/jdk/bin/javac.exe" -cp $cp -d $run "$PSScriptRoot/Behavior.java"
+        & "$resources/jdk/bin/javac.exe" -cp $cp -d $drivers "$PSScriptRoot/${set}Behavior.java"
         if ($LASTEXITCODE) { throw 'Could not compile the behavior checks' }
 
-        & $java -ea -cp $cp Behavior
-        if ($LASTEXITCODE) { throw 'Behavior check failed' }
+        Push-Location -LiteralPath "$sketchRoot/angrypigs"
+        try {
+            & $java -ea -cp $cp "${set}Behavior"
+            if ($LASTEXITCODE) { throw "$set behavior check failed" }
+        } finally {
+            Pop-Location
+        }
     }
+}
+
+$version = (Get-Item "$core/core-*.jar").BaseName -replace '^core-', ''
+Write-Host "Processing $version  |  $run"
+$settings = @("sketchbook.path.four=$($book.FullName.Replace('\','/'))", 'update.check=false')
+$settings | Set-Content -LiteralPath "$preferences/preferences.txt" -Encoding utf8NoBOM
+
+if (!$BuildOnly) {
+    & "$resources/jdk/bin/javac.exe" -cp "$core/*" -d $drivers "$PSScriptRoot/Smoke.java"
+    if ($LASTEXITCODE) { throw 'Could not compile the smoke test' }
+}
+
+$originalAppData = $env:APPDATA
+try {
+    $env:APPDATA = $run.FullName
+    foreach ($set in $sets) { Test-Edition $set }
 } finally {
     $env:APPDATA = $originalAppData
 }
 
-Write-Host "Passed $(@($targets).Count) sketches"
+Write-Host "Passed $total sketches"

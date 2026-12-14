@@ -1,60 +1,25 @@
-import org.jbox2d.common.Vec2;
-import org.jbox2d.collision.shapes.PolygonShape;
-import org.jbox2d.dynamics.*;
-
-// Positive Y points down, as it does in Processing.
-final float SCALE = 30;
-World world;
-Body block;
+// Physics.java supplies the BoxWrap2D calls on Processing 4.
+Physics physics;
 
 void setup() {
   size(640, 480);
-  rectMode(CENTER);
+  frameRate(60);
   initScene();
-}
-
-void initScene() {
-  world = new World(new Vec2(0, 10));
-  box(width / 2, height - 20, width, 40, BodyType.STATIC);
-  block = box(320, 250, 40, 100, BodyType.DYNAMIC);
-  block.setAngularVelocity(0.6);
-}
-
-Body box(float x, float y, float w, float h, BodyType type) {
-  BodyDef body = new BodyDef();
-  body.type = type;
-  body.position.set(x / SCALE, y / SCALE);
-
-  PolygonShape shape = new PolygonShape();
-  shape.setAsBox(w / (2 * SCALE), h / (2 * SCALE));
-  Body result = world.createBody(body);
-  Fixture fixture = result.createFixture(shape, 1);
-  fixture.setRestitution(0.45);
-  fixture.setFriction(0.6);
-
-  return result;
 }
 
 void draw() {
-  world.step(1.0 / 60, 8, 3);
-  background(#141620);
-  stroke(#484D66);
-  line(0, height - 40, width, height - 40);
+  background(0);
 
-  Vec2 position = block.getPosition();
-  translate(position.x * SCALE, position.y * SCALE);
-  rotate(block.getAngle());
-  noStroke();
-  fill(#FF975A);
-  rect(0, 0, 40, 100, 3);
-  fill(#2A2435);
-  circle(0, -31, 10);
+  if (keyPressed) {
+    //Reset everything
+    physics.destroy();
+    initScene();
+  }
+  physics.draw();
 }
 
-void keyPressed() {
-  initScene();
-}
-
-void mousePressed() {
-  initScene();
+void initScene() {
+  physics = new Physics(this, width, height);
+  physics.setDensity(1.0);
+  physics.createRect(300,200,340,300);
 }
